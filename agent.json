@@ -1,0 +1,88 @@
+{
+  "agent": {
+    "id": "security_auditor_agent",
+    "name": "Sovereign Infrastructure Auditor",
+    "version": "1.0.0",
+    "description": "An agent specialized in auditing infrastructure security, focusing on DNS integrity and routing security. It uses hardened validation logic to identify common misconfigurations and potential path traversal risks."
+  },
+  "graph": {
+    "id": "security-auditor-graph",
+    "goal_id": "infrastructure-audit",
+    "version": "1.0.0",
+    "entry_node": "dns-audit",
+    "entry_points": {
+      "start": "dns-audit"
+    },
+    "nodes": [
+      {
+        "id": "dns-audit",
+        "name": "DNS Security Audit",
+        "description": "Evaluate DNS security records (DNSSEC, SPF, DMARC) and verify cryptographic integrity.",
+        "node_type": "event_loop",
+        "input_keys": ["target_domain"],
+        "output_keys": ["dns_findings"],
+        "system_prompt": "You are a DNS security specialist. Your task is to audit the DNS records of the target domain.\n\nUse the `dns_security_scan` tool to evaluate the target domain. Pay special attention to DNSSEC validation and the Presence of SPF/DMARC records.\n\nAfter running the scan, summarize the findings and store them in `dns_findings`.",
+        "tools": ["dns_security_scan"]
+      },
+      {
+        "id": "routing-audit",
+        "name": "Routing Pattern Audit",
+        "description": "Analyze exposed endpoints and headers to identify potential path traversal or exposure risks.",
+        "node_type": "event_loop",
+        "input_keys": ["target_domain"],
+        "output_keys": ["routing_findings"],
+        "system_prompt": "You are a web infrastructure security specialist. Analyze the target domain for potential routing vulnerabilities, specifically looking for patterns that might indicate path traversal risks or exposed administrative endpoints.\n\nUse the `http_headers_scan` and `tech_stack_detect` tools to gather intelligence. Then, use the `path_traversal_audit` tool (custom) to perform a simulated check on common sensitive paths.\n\nSummarize your findings in `routing_findings`.",
+        "tools": ["http_headers_scan", "tech_stack_detect", "path_traversal_audit"]
+      },
+      {
+        "id": "final-report",
+        "name": "Final Security Report",
+        "description": "Compile all findings into a professional security report with remediation steps.",
+        "node_type": "event_loop",
+        "input_keys": ["dns_findings", "routing_findings", "target_domain"],
+        "output_keys": ["report_status"],
+        "system_prompt": "Compile the DNS and routing audit results into a structured HTML report.\n\nInclude a high-level executive summary, a breakdown of findings by severity, and specific remediation steps for each identified issue.\n\nUse `save_data` to store the report and `serve_file_to_user` to provide it.",
+        "tools": ["save_data", "serve_file_to_user"]
+      }
+    ],
+    "edges": [
+      {
+        "id": "dns-to-routing",
+        "source": "dns-audit",
+        "target": "routing-audit",
+        "condition": "on_success"
+      },
+      {
+        "id": "routing-to-report",
+        "source": "routing-audit",
+        "target": "final-report",
+        "condition": "on_success"
+      }
+    ]
+  },
+  "goal": {
+    "id": "infrastructure-audit",
+    "name": "Infrastructure Security Audit",
+    "description": "Perform a comprehensive security audit of web infrastructure focusing on DNS and routing integrity.",
+    "success_criteria": [
+      {
+        "id": "dns-audit-complete",
+        "description": "DNS records are audited and summarized.",
+        "metric": "dns_findings_generated",
+        "target": "true"
+      },
+      {
+        "id": "routing-audit-complete",
+        "description": "Routing patterns are analyzed for traversal risks.",
+        "metric": "routing_findings_generated",
+        "target": "true"
+      },
+      {
+        "id": "report-generated",
+        "description": "A professional security report is delivered.",
+        "metric": "report_delivered",
+        "target": "true"
+      }
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "original_draft": {
+    "agent_name": "security_auditor_agent",
+    "goal": "Perform a comprehensive security audit of web infrastructure focusing on DNS and routing integrity.",
+    "description": "",
+    "success_criteria": [
+      "DNS records are audited and summarized.",
+      "Routing patterns are analyzed for traversal risks.",
+      "A professional security report is delivered."
+    ],
+    "constraints": [],
+    "nodes": [
+      {
+        "id": "dns-audit",
+        "name": "DNS Security Audit",
+        "description": "Evaluate DNS security records (DNSSEC, SPF, DMARC) and verify cryptographic integrity.",
+        "node_type": "event_loop",
+        "tools": [
+          "dns_security_scan"
+        ],
+        "input_keys": [
+          "target_domain"
+        ],
+        "output_keys": [
+          "dns_findings"
+        ],
+        "success_criteria": "",
+        "sub_agents": [],
+        "flowchart_type": "start",
+        "flowchart_shape": "stadium",
+        "flowchart_color": "#8aad3f"
+      },
+      {
+        "id": "routing-audit",
+        "name": "Routing Pattern Audit",
+        "description": "Analyze exposed endpoints and headers to identify potential path traversal or exposure risks.",
+        "node_type": "event_loop",
+        "tools": [
+          "http_headers_scan",
+          "tech_stack_detect",
+          "path_traversal_audit"
+        ],
+        "input_keys": [
+          "target_domain"
+        ],
+        "output_keys": [
+          "routing_findings"
+        ],
+        "success_criteria": "",
+        "sub_agents": [],
+        "flowchart_type": "process",
+        "flowchart_shape": "rectangle",
+        "flowchart_color": "#b5a575"
+      },
+      {
+        "id": "final-report",
+        "name": "Final Security Report",
+        "description": "Compile all findings into a professional security report with remediation steps.",
+        "node_type": "event_loop",
+        "tools": [
+          "save_data",
+          "serve_file_to_user"
+        ],
+        "input_keys": [
+          "dns_findings",
+          "routing_findings",
+          "target_domain"
+        ],
+        "output_keys": [
+          "report_status"
+        ],
+        "success_criteria": "",
+        "sub_agents": [],
+        "flowchart_type": "terminal",
+        "flowchart_shape": "stadium",
+        "flowchart_color": "#b5453a"
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-0",
+        "source": "dns-audit",
+        "target": "routing-audit",
+        "condition": "on_success",
+        "description": "",
+        "label": ""
+      },
+      {
+        "id": "edge-1",
+        "source": "routing-audit",
+        "target": "final-report",
+        "condition": "on_success",
+        "description": "",
+        "label": ""
+      }
+    ],
+    "entry_node": "dns-audit",
+    "terminal_nodes": [
+      "final-report"
+    ],
+    "flowchart_legend": {
+      "start": {
+        "shape": "stadium",
+        "color": "#8aad3f"
+      },
+      "terminal": {
+        "shape": "stadium",
+        "color": "#b5453a"
+      },
+      "process": {
+        "shape": "rectangle",
+        "color": "#b5a575"
+      },
+      "decision": {
+        "shape": "diamond",
+        "color": "#d89d26"
+      },
+      "io": {
+        "shape": "parallelogram",
+        "color": "#d06818"
+      },
+      "document": {
+        "shape": "document",
+        "color": "#c4b830"
+      },
+      "database": {
+        "shape": "cylinder",
+        "color": "#508878"
+      },
+      "subprocess": {
+        "shape": "subroutine",
+        "color": "#887a48"
+      },
+      "browser": {
+        "shape": "hexagon",
+        "color": "#cc8850"
+      }
+    }
+  },
+  "flowchart_map": {
+    "dns-audit": [
+      "dns-audit"
+    ],
+    "routing-audit": [
+      "routing-audit"
+    ],
+    "final-report": [
+      "final-report"
+    ]
+  }
+}
